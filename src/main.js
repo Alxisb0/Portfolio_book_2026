@@ -2,6 +2,13 @@ import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import './assets/main.css'
+import './assets/design-v2.css'
+import './assets/design-v3.css'
+import './assets/design-v4.css'
+
+// Le design actif se choisit dans src/design.js.
+import { DESIGN } from './design.js'
+document.documentElement.dataset.design = DESIGN
 import Accueil from './pages/Accueil.vue'
 import Projets from './pages/Projets.vue'
 import Competences from './pages/Competences.vue'

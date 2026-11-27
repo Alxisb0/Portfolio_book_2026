@@ -1,6 +1,40 @@
 <template>
   <div>
-    <section class="hero">
+    <!-- Accueil en tuiles (design v4) -->
+    <section v-if="design === 'v4'" class="bento" :aria-label="t('typed.nom')">
+      <div class="card tuile tuile-hero">
+        <p class="eyebrow">{{ t('accueil.eyebrow') }}</p>
+        <h1 class="type-title" :aria-label="t('typed.nom')">
+          <span aria-hidden="true">{{ typed }}</span><span class="caret" :class="{ done: typeDone }" aria-hidden="true"></span>
+        </h1>
+        <p class="lead">{{ t('accueil.lead') }}</p>
+        <div class="actions">
+          <router-link to="/projets" class="btn btn-primary">{{ t('accueil.voirProjets') }}</router-link>
+          <router-link to="/contact" class="btn">{{ t('accueil.contact') }}</router-link>
+        </div>
+      </div>
+      <div class="card tuile tuile-actu">
+        <p class="tuile-label">{{ t('bento.actuellement') }}</p>
+        <p class="tuile-texte">{{ t('bento.formation') }}</p>
+      </div>
+      <div class="card tuile tuile-stack">
+        <p class="tuile-label">{{ t('bento.stack') }}</p>
+        <ul class="stack">
+          <li v-for="nom in STACK" :key="nom" :title="nom">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" :style="{ fill: logos[nom].hex === '000000' ? 'currentColor' : '#' + logos[nom].hex }"><path :d="logos[nom].path" /></svg>
+            <span>{{ nom }}</span>
+          </li>
+        </ul>
+      </div>
+      <router-link to="/contact" class="card tuile tuile-contact">
+        <p class="tuile-label">{{ t('nav.contact') }}</p>
+        <p class="tuile-texte">{{ t('bento.contactTitre') }}</p>
+        <span class="tuile-fleche" aria-hidden="true">→</span>
+      </router-link>
+    </section>
+
+    <section v-else class="hero">
+      <p class="eyebrow">{{ t('accueil.eyebrow') }}</p>
       <h1 class="type-title" :aria-label="t('typed.nom')">
         <span aria-hidden="true">{{ typed }}</span><span class="caret" :class="{ done: typeDone }" aria-hidden="true"></span>
       </h1>
@@ -11,9 +45,17 @@
       </div>
     </section>
 
-    <section>
+    <!-- Bandeau défilant des technologies (design v3 uniquement) -->
+    <div v-if="design !== 'v4'" class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span v-for="(m, i) in bandeau" :key="i" class="marquee-item">{{ m }}</span>
+      </div>
+    </div>
+
+    <!-- Projets récents : masqués dans le design v4 (la page Projets suffit) -->
+    <section v-if="design !== 'v4'">
       <h2>{{ t('accueil.projetsRecents') }}</h2>
-      <div class="grid">
+      <div class="grid projets-recents">
         <ProjetCard v-for="p in projetsPublies.slice(0, 3)" :key="p.id" :projet="p" />
       </div>
       <p class="more"><router-link to="/projets">{{ t('accueil.tousProjets') }}</router-link></p>
@@ -44,6 +86,11 @@ import { ref, onMounted } from 'vue'
 import { projets } from '@/data/projets.js'
 import ProjetCard from '@/components/ProjetCard.vue'
 import { t } from '@/i18n/index.js'
+import { DESIGN as design } from '@/design.js'
+import { logos } from '@/data/logos.js'
+
+// Technologies affichées dans la tuile « Ma boîte à outils » (design v4).
+const STACK = ['Vue.js', 'JavaScript', 'Node.js', 'Python', 'Docker', 'Git', 'MySQL', 'Linux']
 
 const NOM = 'Alexis Bollengier'
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -65,6 +112,10 @@ onMounted(() => {
 })
 
 const projetsPublies = projets.filter((p) => p.publie)
+
+// Technologies du bandeau défilant, répétées deux fois pour une boucle sans saut.
+const TECHNOS = ['Vue.js', 'JavaScript', 'Java', 'Python', 'Node.js', 'SQL', 'Docker', 'Git', 'Symfony', 'PHP', 'MongoDB', 'Linux']
+const bandeau = [...TECHNOS, ...TECHNOS]
 </script>
 
 <style scoped>

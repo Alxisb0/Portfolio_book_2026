@@ -1,13 +1,13 @@
 // Champs *_en : versions anglaises (utilisées quand la langue est l'anglais).
 export const formation = [
   {
-    periode: '2026 – 2027',
-    periode_en: '2026 – 2027',
-    titre: 'BUT Informatique, 3e année',
-    titre_en: 'BUT Computer Science, 3rd year',
+    periode: '2024 – 2027',
+    periode_en: '2024 – 2027',
+    titre: 'BUT Informatique',
+    titre_en: 'BUT Computer Science',
     lieu: 'IUT Belfort, Université Marie et Louis Pasteur',
-    detail: 'Parcours développement logiciel et web.',
-    detail_en: 'Software and web development track.',
+    detail: 'Actuellement en 3e année, dans le parcours développement logiciel et web.',
+    detail_en: 'Currently in my third year, on the software and web development track.',
   },
   {
     periode: '2022 – 2024',
@@ -24,8 +24,8 @@ export const experiences = [
   {
     periode: 'Avril – juin 2026',
     periode_en: 'April – June 2026',
-    titre: 'Développeur full stack',
-    titre_en: 'Full stack developer',
+    titre: 'Stage de développeur full stack',
+    titre_en: 'Full stack developer internship',
     lieu: 'MD Tools, Lure',
     detail:
       'J’ai développé le front-end de TaskMaster NG, une application web de gestion de projets, de tâches et d’équipes, et j’ai modifié puis complété son backend Symfony.',

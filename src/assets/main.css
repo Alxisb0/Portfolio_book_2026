@@ -113,7 +113,8 @@ a:focus-visible, .nav-link:focus-visible, .brand:focus-visible {
   transition: color 0.2s, border-color 0.2s;
 }
 .nav-link:hover { color: var(--text); }
-.nav-link.router-link-exact-active {
+.nav-link.router-link-exact-active,
+.nav-link.actif {
   color: var(--text);
   border-bottom-color: var(--accent);
 }
@@ -208,13 +209,13 @@ a:focus-visible, .nav-link:focus-visible, .brand:focus-visible {
 }
 
 /* Liens du contenu : couleur d'accent avec un filet discret, plus de soulignement bleu par défaut */
-.content a:not(.btn):not(.titre-lien):not(.brand):not(.contact-card) {
+.content a:not(.btn):not(.titre-lien):not(.brand):not(.contact-card):not(.tuile) {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
   transition: border-color 0.2s, color 0.2s;
 }
-.content a:not(.btn):not(.titre-lien):not(.brand):not(.contact-card):hover {
+.content a:not(.btn):not(.titre-lien):not(.brand):not(.contact-card):not(.tuile):hover {
   border-bottom-color: var(--accent);
 }
 .site-footer a {
@@ -250,3 +251,7 @@ a:focus-visible, .nav-link:focus-visible, .brand:focus-visible {
   .tags li { transition: none; }
   .tags li:hover { transform: none; }
 }
+
+/* Éléments propres au design v3 : masqués dans les autres designs */
+html:not([data-design='v3']) .side-extra,
+html:not([data-design='v3']) .marquee { display: none; }

@@ -17,10 +17,21 @@
 
     <!-- Version liste : mobile, préférence "réduire les animations" -->
     <ul v-if="!useSphere" class="flat-list">
-      <li v-for="it in items" :key="it.label" :class="{ dim: isDim(it), hot: isHot(it) }">
+      <li
+        v-for="(it, i) in items"
+        :key="it.label"
+        :class="{ dim: isDim(it), hot: isHot(it), ouvert: tapped === i }"
+        @click="tapped = tapped === i ? -1 : i"
+      >
         <TechBadge :nom="it.label" />
       </li>
     </ul>
+    <!-- Sur mobile : le niveau de la technologie touchée s'affiche sous la liste -->
+    <p v-if="!useSphere && tapped >= 0" class="tip tip-ligne" aria-live="polite">
+      <span class="tip-titre">{{ items[tapped].label }}</span>
+      <span class="tip-niveau">{{ niveauTexte(items[tapped]) }}</span>
+      <span class="jauge" aria-hidden="true"><i v-for="n in 4" :key="n" :class="{ on: n <= niveauRang(items[tapped]) }"></i></span>
+    </p>
 
     <!-- Version sphère : ordinateur -->
     <div
@@ -34,11 +45,13 @@
       @pointercancel="onUp"
     >
       <span
-        v-for="it in items"
+        v-for="(it, i) in items"
         :key="it.label"
         class="tag"
-        :class="{ hot: isHot(it), dimmed: isDim(it) }"
+        :class="{ hot: isHot(it), dimmed: isDim(it), survol: hovered === i }"
         :style="{ '--c': colorOf(it.cat), fontSize: sizeOf(it.weight) }"
+        @pointerenter="onEnter(i)"
+        @pointerleave="onLeave(i)"
       >
         <svg
           v-if="logoOf(it.label)"
@@ -50,11 +63,20 @@
         ><path :d="logoOf(it.label).path" /></svg>
         <span>{{ it.label }}</span>
       </span>
+
+      <!-- Bulle d'information au survol d'une technologie -->
+      <div v-show="tipItem" ref="tipEl" class="tip tip-sphere" :style="{ '--c': tipItem ? colorOf(tipItem.cat) : null }">
+        <template v-if="tipItem">
+          <span class="tip-titre">{{ tipItem.label }}</span>
+          <span class="tip-niveau">{{ niveauTexte(tipItem) || labelOf(tipItem.cat) }}</span>
+          <span v-if="niveauTexte(tipItem)" class="jauge"><i v-for="n in 4" :key="n" :class="{ on: n <= niveauRang(tipItem) }"></i></span>
+        </template>
+      </div>
     </div>
 
     <!-- Liste accessible pour les lecteurs d'écran, quelle que soit la version -->
     <ul class="sr-only">
-      <li v-for="it in items" :key="'sr-' + it.label">{{ it.label }}, {{ labelOf(it.cat) }}</li>
+      <li v-for="it in items" :key="'sr-' + it.label">{{ it.label }}, {{ labelOf(it.cat) }}<template v-if="niveauTexte(it)">, {{ niveauTexte(it) }}</template></li>
     </ul>
 
     <p v-if="useSphere" class="hint">{{ t('comp.glisser') }}</p>
@@ -80,6 +102,15 @@ const allFilters = computed(() => [
 const filter = ref('all')
 const useSphere = ref(false)
 const stage = ref(null)
+const tipEl = ref(null)
+const hovered = ref(-1)
+const tapped = ref(-1)
+const tipItem = computed(() => (hovered.value >= 0 ? props.items[hovered.value] : null))
+
+// Niveau de pratique de chaque technologie (champ "niveau" dans competences.js).
+const NIVEAUX = { decouverte: 1, utilise: 2, assez: 3, frequent: 4 }
+const niveauRang = it => NIVEAUX[it.niveau] || 0
+const niveauTexte = it => (it.niveau ? t('niveau.' + it.niveau) : '')
 
 let points = []
 let R = 200
@@ -150,7 +181,9 @@ function frame() {
   if (!dragging) {
     angY += velY
     angX += velX
-    velY += (0.0022 - velY) * 0.03
+    // La sphère ralentit jusqu'à s'arrêter pendant le survol d'une technologie.
+    const cible = hovered.value >= 0 ? 0 : 0.0022
+    velY += (cible - velY) * (hovered.value >= 0 ? 0.12 : 0.03)
     velX += (0 - velX) * 0.03
   }
   angX = Math.max(-0.7, Math.min(0.7, angX))
@@ -171,8 +204,11 @@ function frame() {
     const Z = z2 * R
     const s = f / (f + Z)
 
-    p.el.style.transform = `translate(${(cx + X * s).toFixed(1)}px, ${(cy + Y * s).toFixed(1)}px) translate(-50%, -50%) scale(${s.toFixed(3)})`
-    p.el.style.zIndex = Math.round(s * 100)
+    p.px = cx + X * s
+    p.py = cy + Y * s
+    p.s = s
+    p.el.style.transform = `translate(${p.px.toFixed(1)}px, ${p.py.toFixed(1)}px) translate(-50%, -50%) scale(${s.toFixed(3)})`
+    p.el.style.zIndex = hovered.value >= 0 && p === points[hovered.value] ? 300 : Math.round(s * 100)
 
     const depth = (z2 + 1) / 2
     let op
@@ -185,10 +221,25 @@ function frame() {
     }
     p.el.style.opacity = op.toFixed(3)
   }
+
+  // La bulle suit la technologie survolée, juste au-dessus d'elle.
+  const h = hovered.value >= 0 ? points[hovered.value] : null
+  if (h && tipEl.value) {
+    const demiHauteur = (h.el.offsetHeight * h.s) / 2
+    tipEl.value.style.transform = `translate(${h.px.toFixed(1)}px, ${(h.py - demiHauteur - 10).toFixed(1)}px) translate(-50%, -100%)`
+  }
+}
+
+function onEnter(i) {
+  if (!dragging) hovered.value = i
+}
+function onLeave(i) {
+  if (hovered.value === i) hovered.value = -1
 }
 
 function onDown(e) {
   dragging = true
+  hovered.value = -1
   lastX = e.clientX
   lastY = e.clientY
   stage.value.setPointerCapture(e.pointerId)
@@ -308,6 +359,59 @@ onBeforeUnmount(() => {
 .tag.dimmed {
   filter: grayscale(1);
 }
+.tag.survol {
+  border-color: var(--c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent), 0 6px 18px -8px var(--c);
+}
+
+/* Bulle d'information */
+.tip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--tip-bg, #15181e);
+  color: var(--tip-text, #f3f4f6);
+  font-size: 0.78rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.tip-sphere {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 400;
+  border-top: 2px solid var(--tip-jauge, var(--accent));
+  animation: tip-in 0.18s ease;
+}
+.tip-sphere::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+.tip-titre { font-weight: 600; font-size: 0.85rem; }
+.tip-niveau { opacity: 0.85; }
+.jauge { display: flex; gap: 3px; margin-top: 2px; }
+.jauge i {
+  display: block;
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+.jauge i.on { background: var(--tip-jauge, var(--accent)); }
+@keyframes tip-in {
+  from { opacity: 0; margin-top: 4px; }
+  to { opacity: 1; margin-top: 0; }
+}
 
 
 .flat-list {
@@ -330,6 +434,16 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 .flat-list li.dim { opacity: 0.12; }
+.flat-list li { position: relative; cursor: pointer; }
+.flat-list li.ouvert { border-color: var(--accent); }
+.tip-ligne {
+  align-self: center;
+  align-items: center;
+  margin: 4px 0 0;
+  text-align: center;
+  white-space: normal;
+  --c: var(--accent);
+}
 .flat-list li.hot {
   opacity: 1;
   border-color: var(--accent);

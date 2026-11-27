@@ -11,7 +11,7 @@
     <ul class="tags" :aria-label="t('projets.techno')">
       <li v-for="techno in projet.technologies" :key="techno"><TechBadge :nom="techno" /></li>
     </ul>
-    <p class="lien" aria-hidden="true">{{ t('projets.voirDetail') }}</p>
+    <p class="lien"><router-link :to="'/projets/' + projet.id" tabindex="-1" aria-hidden="true">{{ t('projets.voirDetail') }}</router-link></p>
   </article>
 </template>
 
@@ -39,6 +39,7 @@ defineProps({
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 2;
 }
 .titre-lien:focus-visible { outline: none; }
 .projet:has(.titre-lien:focus-visible) { outline: 2px solid var(--accent); outline-offset: 6px; }

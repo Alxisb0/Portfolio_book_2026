@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="page-projets">
     <h1>{{ t('projets.titre') }}</h1>
     <p class="lead">{{ t('projets.lead') }}</p>
     <div class="grid">

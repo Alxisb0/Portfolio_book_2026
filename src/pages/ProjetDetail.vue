@@ -17,6 +17,10 @@
           <img :src="c.src" :alt="pick(c, 'alt')" loading="lazy" />
           <figcaption class="legende"><span class="num">{{ t('detail.figure') }} {{ i + 1 }}.</span> {{ pick(c, 'legende') }}</figcaption>
         </figure>
+        <figure v-if="projet.arbre" class="figure-arbre">
+          <ArbreTaches :arbre="projet.arbre" :vues="projet.vues || []" />
+          <figcaption class="legende"><span class="num">{{ t('detail.figure') }} {{ captures.length + 1 }}.</span> {{ pick(projet, 'arbreLegende') }}</figcaption>
+        </figure>
       </div>
       <p v-else class="vide">{{ t('detail.capturesAVenir') }}</p>
     </section>
@@ -33,14 +37,24 @@
       <p>{{ pick(projet, 'architecture') }}</p>
     </section>
 
-    <section v-if="pick(projet, 'defis')" class="bloc">
+    <section v-if="defis" class="bloc">
       <h2>{{ t('detail.defis') }}</h2>
-      <p>{{ pick(projet, 'defis') }}</p>
+      <div v-if="Array.isArray(defis)" class="defis">
+        <div v-for="d in defis" :key="d.titre" class="defi">
+          <h3>{{ d.titre }}</h3>
+          <p>{{ d.texte }}</p>
+          <p class="solution">→ {{ d.solution }}</p>
+        </div>
+      </div>
+      <p v-else>{{ defis }}</p>
     </section>
 
-    <section v-if="pick(projet, 'role')" class="bloc">
-      <h2>{{ t('detail.role') }}</h2>
-      <p>{{ pick(projet, 'role') }}</p>
+    <section v-if="realisations.length" class="bloc">
+      <h2>{{ t('detail.realisations') }}</h2>
+      <p v-if="pick(projet, 'realisationsIntro')">{{ pick(projet, 'realisationsIntro') }}</p>
+      <ul class="liste">
+        <li v-for="r in realisations" :key="r">{{ r }}</li>
+      </ul>
     </section>
 
     <section v-if="projet.code || projet.demo" class="bloc">
@@ -63,11 +77,24 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { projets } from '@/data/projets.js'
 import TechBadge from '@/components/TechBadge.vue'
+import ArbreTaches from '@/components/ArbreTaches.vue'
 import { t, pick, locale } from '@/i18n/index.js'
 
 const route = useRoute()
 const projet = computed(() => projets.find((p) => p.id === route.params.id) || null)
 const captures = computed(() => projet.value?.captures || [])
+// Défis : texte simple, ou liste de { titre, texte, solution }.
+const defis = computed(() => {
+  const p = projet.value
+  if (!p) return null
+  const d = pick(p, 'defis')
+  return Array.isArray(d) ? (d.length ? d : null) : d || null
+})
+const realisations = computed(() => {
+  const p = projet.value
+  if (!p) return []
+  return locale.value === 'en' && p.realisations_en?.length ? p.realisations_en : p.realisations || []
+})
 const features = computed(() => {
   const p = projet.value
   if (!p) return []
@@ -83,7 +110,10 @@ const features = computed(() => {
 .captures { display: grid; gap: 20px; }
 .captures img {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
+  max-height: 70vh;
+  margin: 0 auto;
   height: auto;
   border: 1px solid var(--border);
 }
@@ -101,5 +131,21 @@ const features = computed(() => {
   color: var(--accent);
 }
 .liste { padding-left: 20px; }
+.defis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 640px) { .defis { grid-template-columns: 1fr; } }
+.defi {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.defi h3 { margin: 0 0 6px; font-size: 1rem; }
+.defi p { margin: 0; font-size: 0.92rem; }
+.defi .solution { margin-top: 10px; color: var(--accent); font-weight: 500; }
+.figure-arbre { padding: 12px; border: 1px solid var(--border); }
+.bloc p + .liste { margin-top: 12px; }
 .liste li { margin-bottom: 6px; }
 </style>
