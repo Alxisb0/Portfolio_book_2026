@@ -1,0 +1,13 @@
+# Dépendances et build
+node_modules/
+dist/
+
+# Anciennes captures en PNG, remplacées par les versions WebP
+public/projets/*.png
+
+# Fichiers locaux
+portfolio_ici.txt
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

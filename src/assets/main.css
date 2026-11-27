@@ -1,0 +1,252 @@
+/* ---------- Couleurs et typographie ---------- */
+:root {
+  --bg: #f6f7f9;
+  --surface: transparent;
+  --text: #15181e;
+  --muted: #5d6573;
+  --border: #d9dde4;
+  --accent: #2456c9;
+  --accent-soft: #e6ecf9;
+  --dot: #aab3c2;
+  --max: 960px;
+  --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font);
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #101216;
+    --text: #e6e8ec;
+    --muted: #9aa1ae;
+    --border: #2a2e37;
+    --accent: #8fb0ff;
+    --accent-soft: #1f2838;
+    --dot: #3a4150;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #101216;
+  --text: #e6e8ec;
+  --muted: #9aa1ae;
+  --border: #2a2e37;
+  --accent: #8fb0ff;
+  --accent-soft: #1f2838;
+  --dot: #3a4150;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--text);
+}
+
+/* ---------- Fond : trame de points fine, qui s'estompe vers le bas ---------- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 100%);
+          mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 100%);
+}
+
+a { color: var(--accent); }
+a:focus-visible, .nav-link:focus-visible, .brand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus {
+  left: 16px;
+  top: 16px;
+  background: var(--bg);
+  padding: 8px 12px;
+  z-index: 100;
+}
+
+.layout { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ---------- En-tête : texte seul, soulignement pour la page active ---------- */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 28px 16px 8px;
+  max-width: var(--max);
+  width: 100%;
+  margin: 0 auto;
+}
+
+.brand {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 22px;
+}
+
+.nav-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.92rem;
+  padding: 2px 0;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+.nav-link:hover { color: var(--text); }
+.nav-link.router-link-exact-active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.site-nav > :last-child { margin-left: 4px; }
+
+/* ---------- Contenu ---------- */
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 40px 16px 64px;
+}
+
+.content h1 {
+  font-size: 2.1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 10px;
+  line-height: 1.2;
+}
+.content h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  margin: 48px 0 16px;
+}
+.content h3 { font-size: 1rem; font-weight: 600; margin: 0 0 6px; }
+.lead { color: var(--muted); font-size: 1.05rem; margin: 0 0 28px; max-width: 60ch; }
+
+/* ---------- Cartes : sans bordure, séparées par un filet ---------- */
+.card {
+  background: none;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding: 18px 0 0;
+}
+
+.grid {
+  display: grid;
+  gap: 40px 36px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.tags li { display: flex; }
+
+/* ---------- Pied de page ---------- */
+.site-footer {
+  max-width: calc(var(--max) - 32px);
+  width: calc(100% - 32px);
+  margin: 0 auto;
+  padding: 24px 0 40px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 600px) {
+  .content { padding: 28px 16px 48px; }
+  .content h1 { font-size: 1.7rem; }
+  .site-nav { gap: 4px 16px; }
+}
+
+/* ---------- Transition entre les pages ---------- */
+.page-enter-active {
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.page-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .page-leave-active { transition: none; }
+}
+
+/* Liens du contenu : couleur d'accent avec un filet discret, plus de soulignement bleu par défaut */
+.content a:not(.btn):not(.titre-lien):not(.brand):not(.contact-card) {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  transition: border-color 0.2s, color 0.2s;
+}
+.content a:not(.btn):not(.titre-lien):not(.brand):not(.contact-card):hover {
+  border-bottom-color: var(--accent);
+}
+.site-footer a {
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+}
+.site-footer a:hover { color: var(--text); border-bottom-color: var(--text); }
+
+/* ---------- Apparition douce des blocs au défilement ---------- */
+/* La classe .reveal est ajoutée en JavaScript (App.vue) : sans JS, tout reste visible. */
+.reveal { opacity: 0; }
+.reveal.is-in {
+  opacity: 1;
+  animation: reveal-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: var(--rd, 0s);
+}
+@keyframes reveal-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Petits effets au survol ---------- */
+.nav-link { position: relative; }
+.card h3 { transition: color 0.2s; }
+.tags li { transition: transform 0.2s ease; }
+@media (hover: hover) {
+  .tags li:hover { transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal.is-in { opacity: 1; animation: none; }
+  .tags li { transition: none; }
+  .tags li:hover { transform: none; }
+}
