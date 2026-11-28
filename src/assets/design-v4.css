@@ -69,12 +69,12 @@ html[data-design='v4'] body::before {
     radial-gradient(38vmax 30vmax at 18% 12%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
     radial-gradient(34vmax 28vmax at 85% 18%, color-mix(in srgb, var(--accent-2) 18%, transparent), transparent 70%),
     radial-gradient(30vmax 26vmax at 60% 95%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
-  filter: blur(20px);
-  animation: aurore 26s ease-in-out infinite alternate;
+  /* Fond fixe, sans flou ni animation : un grand calque animé derrière l'en-tête en verre
+     provoque, sur certaines cartes graphiques, des glitchs (pixels verts, lignes blanches). */
 }
 @keyframes aurore {
-  from { transform: translate3d(0, 0, 0) rotate(0deg); }
-  to { transform: translate3d(-4vmax, 3vmax, 0) rotate(6deg); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-4vmax, 3vmax, 0); }
 }
 
 /* ---------- En-tête : barre pleine largeur en verre ---------- */
@@ -183,8 +183,6 @@ html[data-design='v4'] .card {
   background:
     radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), var(--halo), transparent 45%),
     var(--panel);
-  -webkit-backdrop-filter: blur(14px);
-          backdrop-filter: blur(14px);
   padding: 24px;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 40px -32px rgba(10, 12, 30, 0.45);
   transition: border-color 0.25s, transform 0.25s ease;
