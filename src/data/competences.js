@@ -46,8 +46,8 @@ export const nuage = [
   { label: 'DataGrip', cat: 'outils', weight: 1 , niveau: 'utilise' },
 
   { label: 'MVC', cat: 'architecture', weight: 2 , niveau: 'decouverte' },
-  { label: 'POO', cat: 'architecture', weight: 2 , niveau: 'assez' },
-  { label: 'Tests unitaires', cat: 'architecture', weight: 2 , niveau: 'assez' },
+  { label: 'POO', label_en: 'OOP', cat: 'architecture', weight: 2 , niveau: 'assez' },
+  { label: 'Tests unitaires', label_en: 'Unit testing', cat: 'architecture', weight: 2 , niveau: 'assez' },
 
   { label: 'Linux', cat: 'systemes', weight: 2 , niveau: 'frequent' },
   { label: 'Windows', cat: 'systemes', weight: 1 , niveau: 'frequent' },

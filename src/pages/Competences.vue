@@ -22,7 +22,7 @@
         </div>
         <div class="card">
           <h3>{{ t('comp.conteneurs') }}</h3>
-          <p>Docker, tests unitaires</p>
+          <p>{{ t('comp.conteneursListe') }}</p>
           <p class="detail">{{ t('comp.conteneursTexte') }}</p>
         </div>
         <div class="card">

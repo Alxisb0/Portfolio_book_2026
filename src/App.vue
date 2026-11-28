@@ -2,7 +2,7 @@
   <div class="layout">
     <a href="#contenu" class="skip-link">{{ t('skip') }}</a>
 
-    <header class="site-header">
+    <header class="site-header" :class="{ 'entete-cache': enteteCache }" @focusin="enteteCache = false">
       <router-link to="/" class="brand">Alexis Bollengier</router-link>
       <nav class="site-nav" :aria-label="t('navLabel')">
         <router-link
@@ -51,12 +51,13 @@
 </template>
 
 <script setup>
-import { onMounted, nextTick } from 'vue'
+import { ref, onMounted, onBeforeUnmount, nextTick, watchEffect } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { logos, linkedinPath } from '@/data/logos.js'
 import { DESIGN } from '@/design.js'
-import { t, toggleLocale } from '@/i18n/index.js'
+import { t, pick, locale, toggleLocale } from '@/i18n/index.js'
+import { projets } from '@/data/projets.js'
 
 // Apparition douce des sections et des cartes quand elles entrent à l'écran.
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -97,10 +98,41 @@ if (DESIGN === 'v4' && !reduce && window.matchMedia('(hover: hover)').matches) {
 
 const router = useRouter()
 const route = useRoute()
+
+// Téléphone : l'en-tête se cache quand on descend dans la page et revient dès qu'on remonte.
+// (L'effet n'est visible que sur petit écran : voir .entete-cache dans design-v4.css.)
+const enteteCache = ref(false)
+let dernierY = 0
+function onScroll() {
+  const y = window.scrollY
+  if (y < 80) enteteCache.value = false
+  else if (y > dernierY + 6) enteteCache.value = true
+  else if (y < dernierY - 6) enteteCache.value = false
+  dernierY = y
+}
+window.addEventListener('scroll', onScroll, { passive: true })
+onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+router.afterEach(() => { enteteCache.value = false })
 onMounted(async () => {
   await router.isReady()
   await nextTick()
   revealPage()
+})
+
+// Titre de l'onglet du navigateur (et des résultats de recherche), propre à chaque page.
+const PAGES = { '/projets': 'nav.projets', '/competences': 'nav.competences', '/a-propos': 'nav.apropos', '/contact': 'nav.contact' }
+watchEffect(() => {
+  locale.value // le titre change aussi avec la langue
+  const nom = 'Alexis Bollengier'
+  const metier = t('titre.metier')
+  let titre
+  if (route.path === '/') titre = `${nom} — ${metier}`
+  else if (PAGES[route.path]) titre = `${t(PAGES[route.path])} · ${nom}, ${metier.charAt(0).toLowerCase() + metier.slice(1)}`
+  else if (route.path.startsWith('/projets/')) {
+    const p = projets.find(x => x.id === route.params.id)
+    titre = `${p ? pick(p, 'titre') : t('notfound.titre')} · ${nom}`
+  } else titre = `${t('notfound.titre')} · ${nom}`
+  document.title = titre
 })
 
 const navItems = [

@@ -107,7 +107,7 @@ const features = computed(() => {
 .contexte { font-size: 0.85rem; color: var(--muted); margin: 0 0 4px; }
 .bloc { margin-top: 40px; }
 .bloc p { margin: 0; }
-.captures { display: grid; gap: 20px; }
+.captures { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .captures img {
   display: block;
   width: auto;
@@ -120,7 +120,7 @@ const features = computed(() => {
 .vide { color: var(--muted); }
 .legende { margin: 8px 0 0; font-size: 0.88rem; color: var(--muted); }
 .legende .num { font-weight: 600; color: var(--text); }
-.captures figure { margin: 0; }
+.captures figure { margin: 0; min-width: 0; }
 .badge-cours {
   display: inline-block;
   margin: 0 0 8px;

@@ -24,7 +24,7 @@
       <g v-for="n in noeuds" :key="n.nom" :transform="`translate(${n.x - NW / 2}, ${yNiveau(n.niveau)})`">
         <rect class="n-fond" :width="NW" :height="NH" rx="5" />
         <rect class="n-barre" width="4" :height="NH" rx="1" />
-        <text class="n-texte" :x="NW / 2 + 2" :y="NH / 2" dominant-baseline="central" text-anchor="middle">{{ n.nom }}</text>
+        <text class="n-texte" :x="NW / 2 + 2" :y="NH / 2" dominant-baseline="central" text-anchor="middle">{{ pick(n, 'nom') }}</text>
       </g>
 
       <!-- Vues, alignées sur le niveau qu'elles affichent -->
@@ -78,7 +78,7 @@ const placement = computed(() => {
     const x = enfants.length
       ? (enfants[0].x + enfants[enfants.length - 1].x) / 2
       : PAD + feuille++ * SLOT + SLOT / 2
-    const noeud = { nom: n.nom, niveau, x }
+    const noeud = { nom: n.nom, nom_en: n.nom_en, niveau, x }
     noeuds.push(noeud)
     if (enfants.length) {
       const bas = yNiveau(niveau) + NH

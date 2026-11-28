@@ -394,7 +394,8 @@ html[data-design='v4'] .site-footer { border-top-color: var(--panel-bord); }
   html[data-design='v4'] .tuile-contact { grid-column: span 2; }
 }
 @media (max-width: 600px) {
-  html[data-design='v4'] .site-header { position: relative; }
+  html[data-design='v4'] .site-header { transition: transform 0.25s ease; }
+  html[data-design='v4'] .site-header.entete-cache { transform: translateY(-100%); }
   html[data-design='v4'] .tuile-hero { padding: 22px; }
   html[data-design='v4'] .stack { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   html[data-design='v4'] .page-projets .grid { grid-template-columns: 1fr; }
@@ -402,6 +403,7 @@ html[data-design='v4'] .site-footer { border-top-color: var(--panel-bord); }
 
 @media (prefers-reduced-motion: reduce) {
   html[data-design='v4'] body::before { animation: none; }
+  html[data-design='v4'] .site-header { transition: none; }
   html[data-design='v4'] .card,
   html[data-design='v4'] .stack li { transition: none; }
   html[data-design='v4'] .card:hover { transform: none; }

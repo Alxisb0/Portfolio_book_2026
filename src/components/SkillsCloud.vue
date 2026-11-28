@@ -23,12 +23,12 @@
         :class="{ dim: isDim(it), hot: isHot(it), ouvert: tapped === i }"
         @click="tapped = tapped === i ? -1 : i"
       >
-        <TechBadge :nom="it.label" />
+        <TechBadge :nom="pick(it, 'label')" />
       </li>
     </ul>
     <!-- Sur mobile : le niveau de la technologie touchée s'affiche sous la liste -->
     <p v-if="!useSphere && tapped >= 0" class="tip tip-ligne" aria-live="polite">
-      <span class="tip-titre">{{ items[tapped].label }}</span>
+      <span class="tip-titre">{{ pick(items[tapped], 'label') }}</span>
       <span class="tip-niveau">{{ niveauTexte(items[tapped]) }}</span>
       <span class="jauge" aria-hidden="true"><i v-for="n in 4" :key="n" :class="{ on: n <= niveauRang(items[tapped]) }"></i></span>
     </p>
@@ -61,13 +61,13 @@
           focusable="false"
           :style="{ fill: fillOf(logoOf(it.label)) }"
         ><path :d="logoOf(it.label).path" /></svg>
-        <span>{{ it.label }}</span>
+        <span>{{ pick(it, 'label') }}</span>
       </span>
 
       <!-- Bulle d'information au survol d'une technologie -->
       <div v-show="tipItem" ref="tipEl" class="tip tip-sphere" :style="{ '--c': tipItem ? colorOf(tipItem.cat) : null }">
         <template v-if="tipItem">
-          <span class="tip-titre">{{ tipItem.label }}</span>
+          <span class="tip-titre">{{ pick(tipItem, 'label') }}</span>
           <span class="tip-niveau">{{ niveauTexte(tipItem) || labelOf(tipItem.cat) }}</span>
           <span v-if="niveauTexte(tipItem)" class="jauge"><i v-for="n in 4" :key="n" :class="{ on: n <= niveauRang(tipItem) }"></i></span>
         </template>
@@ -76,7 +76,7 @@
 
     <!-- Liste accessible pour les lecteurs d'écran, quelle que soit la version -->
     <ul class="sr-only">
-      <li v-for="it in items" :key="'sr-' + it.label">{{ it.label }}, {{ labelOf(it.cat) }}<template v-if="niveauTexte(it)">, {{ niveauTexte(it) }}</template></li>
+      <li v-for="it in items" :key="'sr-' + it.label">{{ pick(it, 'label') }}, {{ labelOf(it.cat) }}<template v-if="niveauTexte(it)">, {{ niveauTexte(it) }}</template></li>
     </ul>
 
     <p v-if="useSphere" class="hint">{{ t('comp.glisser') }}</p>

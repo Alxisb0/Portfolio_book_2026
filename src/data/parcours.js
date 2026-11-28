@@ -28,15 +28,15 @@ export const experiences = [
     titre_en: 'Full stack developer internship',
     lieu: 'MD Tools, Lure',
     detail:
-      'J’ai développé le front-end de TaskMaster NG, une application web de gestion de projets, de tâches et d’équipes, et j’ai modifié puis complété son backend Symfony.',
+      'J’ai développé le front-end de TaskMaster NG, une application web de gestion de projets, de tâches et d’équipes, et j’ai modifié et complété son back-end Symfony.',
     detail_en:
-      'I built the front-end of TaskMaster NG, a web application for managing projects, tasks and teams, and I modified and then completed its Symfony backend.',
+      'I built the front-end of TaskMaster NG, a web application for managing projects, tasks and teams, and I modified and extended its Symfony back-end.',
   },
   {
     periode: 'Depuis 2025',
     periode_en: 'Since 2025',
     titre: 'Serveur en extra',
-    titre_en: 'Temporary waiter',
+    titre_en: 'Casual waiter',
     lieu: 'Traiteur Bringel, Guewenheim',
     detail: 'Je travaille ponctuellement comme serveur pour un traiteur.',
     detail_en: 'I occasionally work as a waiter for a catering company.',
